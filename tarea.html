@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>STUDPLAY - Tareas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="studplay.css">
+  <link rel="stylesheet" href="tasks.css">
+</head>
+<body>
+  <div class="phone">
+
+    <!-- TASKS SCREEN -->
+    <div class="screen active" id="screen-tasks">
+      <div class="nav-head">
+        <div>
+          <div class="screen-title">Mis tareas</div>
+          <div class="screen-sub">Aquí verás solo tus tareas actuales.</div>
+        </div>
+        <button class="btn-mini btn-courses-blue" onclick="goTo('courses')">Mis cursos</button>
+      </div>
+
+      <!-- Mascot strip -->
+      <div class="tasks-mascot-strip">
+        <img id="task-mascot" src="mas-n1.jpg" alt="Mascota">
+        <p id="task-mascot-msg">¡Completa tus tareas para que tu mascota evolucione! 🌟</p>
+      </div>
+
+      <div id="tasks-list"></div>
+
+      <!-- Empty state with mascot -->
+      <div id="empty-tasks" style="display:none;text-align:center;padding:30px 20px;">
+        <img src="mas-n1.jpg" alt="Mascota" style="width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto 14px;display:block;border:3px solid var(--yellow);">
+        <p style="font-weight:700;color:#666;">No tienes tareas pendientes.</p>
+        <p style="font-size:0.85rem;color:#aaa;margin-top:4px;">Agrega una desde "Mis cursos".</p>
+      </div>
+    </div>
+
+    <!-- COURSES SCREEN -->
+    <div class="screen" id="screen-courses">
+      <div class="nav-head">
+        <div>
+          <div class="screen-title">Mis cursos</div>
+          <div class="screen-sub">Administra tus cursos y tareas.</div>
+        </div>
+        <button class="btn-mini btn-exit-gray" onclick="goTo('tasks')">← Volver</button>
+      </div>
+
+      <!-- Mascot strip -->
+      <div class="tasks-mascot-strip">
+        <img id="course-mascot" src="mas-n1.jpg" alt="Mascota">
+        <p>Organiza tus materias y lleva el control de cada tarea. 📚</p>
+      </div>
+
+      <div style="padding:0 16px 10px;">
+        <button class="btn-mini btn-add-orange" onclick="openCourseModal()">+ Agregar curso</button>
+      </div>
+      <div id="courses-list"></div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <button class="nav-item" onclick="window.location.href='index.html#app'">
+        <span class="nav-icon">🏠</span>Inicio
+      </button>
+      <button class="nav-item active">
+        <span class="nav-icon">📋</span>Tareas<div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" onclick="window.location.href='index.html#pomodoro'">
+        <span class="nav-icon">🍅</span>Pomodoro
+      </button>
+      <button class="nav-item" onclick="window.location.href='index.html#app'">
+        <span class="nav-icon">📊</span>Resumen
+      </button>
+      <button class="nav-item" onclick="window.location.href='index.html#app'">
+        <span class="nav-icon">🔔</span>Mensajes
+      </button>
+    </nav>
+  </div>
+
+  <!-- COURSE MODAL -->
+  <div class="modal-overlay" id="course-modal">
+    <div class="course-modal">
+      <h3>Nuevo curso</h3>
+      <label>Nombre del curso</label>
+      <input type="text" id="course-name" placeholder="Ej: Matemáticas">
+      <label>Descripción</label>
+      <input type="text" id="course-desc" placeholder="Descripción corta">
+      <div class="modal-actions">
+        <button class="btn-continue" onclick="saveCourse()">Guardar curso</button>
+        <button class="btn-mini btn-exit-gray" onclick="closeCourseModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASK MODAL -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="course-modal task-modal">
+      <h3>Nueva tarea</h3>
+      <label>Título</label>
+      <input type="text" id="task-title" placeholder="Nombre de la tarea">
+      <label>Fecha de entrega</label>
+      <input type="date" id="task-due">
+      <label>Curso</label>
+      <input type="text" id="task-course-name" readonly style="background:#f4f4f4;">
+      <input type="hidden" id="task-course-id">
+      <div class="modal-actions">
+        <button class="btn-continue" onclick="saveTask()">Guardar tarea</button>
+        <button class="btn-mini btn-exit-gray" onclick="closeTaskModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETE MODAL -->
+  <div class="modal-overlay" id="complete-modal">
+    <div class="reward-modal complete-modal">
+      <div class="confetti" id="confetti"></div>
+      <div class="reward-label">¡Felicidades!</div>
+      <div class="reward-title">Tarea completada</div>
+      <img id="level-image" class="modal-level-img" src="mas-n1.jpg" alt="Nivel">
+      <div id="complete-message" style="color:#333;font-weight:700;text-align:center;margin:10px 0 4px;">Sigue así, estás creciendo.</div>
+      <div id="level-badge" style="color:#888;text-align:center;margin-bottom:14px;"></div>
+      <button class="btn-continue" onclick="confirmCompletion()">¡Seguir motivado!</button>
+    </div>
+  </div>
+
+  <script>
+    const COURSES_KEY = 'studplay_courses';
+    const TASKS_KEY   = 'studplay_tasks';
+    let courses = [];
+    let tasks   = [];
+    let currentCompleteTaskId = null;
+    let currentCourseForTask  = null;
+
+    const MOTIVATIONAL = [
+      'Tu pollito está feliz con tu esfuerzo. 🐥',
+      '¡Súper trabajo! Sigue construyendo hábitos fuertes.',
+      'Has avanzado un paso más hacia tus metas.',
+      'Cada tarea suma, y tú estás en el camino. 🌟',
+      '¡Genial! Tu mascota evoluciona con cada logro.'
+    ];
+
+    function getLevel(n) {
+      if (n >= 15) return 5; if (n >= 10) return 4;
+      if (n >= 6)  return 3; if (n >= 3)  return 2; return 1;
+    }
+
+    function goTo(screen) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + screen).classList.add('active');
+      if (screen === 'courses') renderCourses();
+    }
+
+    function loadData() {
+      try { courses = JSON.parse(localStorage.getItem(COURSES_KEY)) || []; } catch(e) { courses = []; }
+      try { tasks   = JSON.parse(localStorage.getItem(TASKS_KEY))   || []; } catch(e) { tasks   = []; }
+    }
+    function saveCourses() { localStorage.setItem(COURSES_KEY, JSON.stringify(courses)); }
+    function saveTasks()   { localStorage.setItem(TASKS_KEY,   JSON.stringify(tasks));   }
+
+    function updateMascots() {
+      const done = tasks.filter(t => t.done).length;
+      const lvl  = getLevel(done);
+      ['task-mascot','course-mascot'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.src = `mas-n${lvl}.jpg`;
+      });
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('tasks-list');
+      const empty = document.getElementById('empty-tasks');
+      list.innerHTML = '';
+      const pending = tasks.filter(t => !t.done);
+      if (pending.length === 0) { empty.style.display = 'block'; return; }
+      empty.style.display = 'none';
+      pending.forEach(task => {
+        const course = courses.find(c => c.id === task.courseId);
+        const card = document.createElement('div'); card.className = 'task-card';
+        card.innerHTML = `
+          <div class="task-row-inner">
+            <div>
+              <div class="task-title-big">${task.title}</div>
+              <div class="task-meta-big">${course ? course.name : 'Curso no encontrado'} · ${task.due ? 'Entrega: ' + task.due : 'Sin fecha'}</div>
+            </div>
+            <button class="btn-mini btn-complete-green" onclick="completeTask(${task.id})">Completar ✓</button>
+          </div>`;
+        list.appendChild(card);
+      });
+      updateMascots();
+    }
+
+    function renderCourses() {
+      const list = document.getElementById('courses-list');
+      list.innerHTML = '';
+      if (courses.length === 0) {
+        list.innerHTML = '<div style="margin:0 16px;padding:16px;background:white;border-radius:16px;">No tienes cursos aún. Agrega uno para comenzar.</div>'; return;
+      }
+      courses.forEach(course => {
+        const pending = tasks.filter(t => t.courseId === course.id && !t.done).length;
+        const card = document.createElement('div'); card.className = 'course-card-full'; card.style.margin = '0 16px 14px';
+        card.innerHTML = `
+          <div class="course-row">
+            <div>
+              <div class="course-title-big">${course.name}</div>
+              <div class="course-desc-big">${course.desc || 'Sin descripción'}</div>
+              <div class="course-desc-big" style="margin-top:4px;">Tareas pendientes: <strong>${pending}</strong></div>
+            </div>
+          </div>
+          <div class="course-actions-row">
+            <button class="btn-mini btn-add-orange" onclick="openTaskModal(${course.id})">+ Añadir tarea</button>
+            <button class="btn-mini btn-delete-red" onclick="deleteCourse(${course.id})">Eliminar</button>
+          </div>`;
+        list.appendChild(card);
+      });
+    }
+
+    function openCourseModal() {
+      document.getElementById('course-name').value = '';
+      document.getElementById('course-desc').value = '';
+      document.getElementById('course-modal').classList.add('open');
+    }
+    function closeCourseModal() { document.getElementById('course-modal').classList.remove('open'); }
+    function saveCourse() {
+      const name = document.getElementById('course-name').value.trim();
+      if (!name) { alert('Ingresa el nombre del curso.'); return; }
+      courses.push({ id: Date.now(), name, desc: document.getElementById('course-desc').value.trim() });
+      saveCourses(); closeCourseModal(); renderCourses();
+    }
+    function deleteCourse(id) {
+      if (!confirm('¿Eliminar este curso y todas sus tareas?')) return;
+      courses = courses.filter(c => c.id !== id);
+      tasks   = tasks.filter(t => t.courseId !== id);
+      saveCourses(); saveTasks(); renderCourses(); renderTasks();
+    }
+
+    function openTaskModal(courseId) {
+      const course = courses.find(c => c.id === courseId); if (!course) return;
+      currentCourseForTask = courseId;
+      document.getElementById('task-title').value      = '';
+      document.getElementById('task-due').value        = '';
+      document.getElementById('task-course-name').value = course.name;
+      document.getElementById('task-course-id').value   = courseId;
+      document.getElementById('task-modal').classList.add('open');
+    }
+    function closeTaskModal() { document.getElementById('task-modal').classList.remove('open'); }
+    function saveTask() {
+      const title    = document.getElementById('task-title').value.trim();
+      const due      = document.getElementById('task-due').value;
+      const courseId = parseInt(document.getElementById('task-course-id').value, 10);
+      if (!title) { alert('Ingresa el título de la tarea.'); return; }
+      tasks.push({ id: Date.now(), title, due, courseId, done: false });
+      saveTasks(); closeTaskModal(); renderTasks();
+      if (document.getElementById('screen-courses').classList.contains('active')) renderCourses();
+    }
+
+    function completeTask(taskId) {
+      currentCompleteTaskId = taskId;
+      const done = tasks.filter(t => t.done).length + 1;
+      const lvl  = getLevel(done);
+      document.getElementById('level-image').src         = `mas-n${lvl}.jpg`;
+      document.getElementById('complete-message').textContent = MOTIVATIONAL[Math.floor(Math.random() * MOTIVATIONAL.length)];
+      document.getElementById('level-badge').textContent  = `Nivel ${lvl} alcanzado 🌟`;
+      document.getElementById('complete-modal').classList.add('open');
+      spawnConfetti();
+    }
+    function confirmCompletion() {
+      const task = tasks.find(t => t.id === currentCompleteTaskId);
+      if (task) { task.done = true; saveTasks(); renderTasks(); }
+      document.getElementById('complete-modal').classList.remove('open');
+      document.getElementById('confetti').innerHTML = '';
+    }
+
+    function spawnConfetti() {
+      const c = document.getElementById('confetti'); c.innerHTML = '';
+      const colors = ['#FFD54F','#3F51B5','#FF8C00','#4CAF50','#E91E63','#E53935'];
+      for (let i = 0; i < 30; i++) {
+        const p = document.createElement('div'); p.className = 'confetti-piece';
+        p.style.left = Math.random()*100+'%'; p.style.top = Math.random()*20+'%';
+        p.style.background = colors[Math.floor(Math.random()*colors.length)];
+        p.style.animationDelay = Math.random()*0.8+'s';
+        p.style.animationDuration = (1+Math.random()*0.8)+'s';
+        p.style.transform = `rotate(${Math.random()*360}deg)`;
+        c.appendChild(p);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData(); renderTasks(); renderCourses(); updateMascots();
+    });
+  </script>
+</body>
+</html>

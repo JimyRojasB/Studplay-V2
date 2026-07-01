@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>STUDPLAY</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="studplay.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="pomodoro.css">
+</head>
+<body>
+<div class="phone">
+
+  <!-- ===== WELCOME SCREEN ===== -->
+  <div class="screen active" id="screen-welcome">
+    <div class="logo-circle" style="margin-top:50px;">
+      <div class="logo-triangle"><div class="logo-dot"></div></div>
+    </div>
+    <div class="app-name">STUDPLAY</div>
+    <!-- Mascot on welcome -->
+    <img src="mas-n1.jpg" alt="Mascota" style="width:120px;height:120px;object-fit:cover;border-radius:50%;margin:0 auto 20px;display:block;border:4px solid var(--yellow);animation:eggRock 2.5s ease-in-out infinite;box-shadow:0 8px 30px rgba(0,0,0,0.12);">
+    <h1 class="welcome-title">Convierte el estudio en una aventura.</h1>
+    <p class="welcome-sub">Tu compañero crecerá contigo mientras cumples tus metas.</p>
+    <div style="display:flex;justify-content:center;">
+      <button class="btn-primary" onclick="goTo('login')">Comenzar</button>
+    </div>
+  </div>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div class="screen" id="screen-login">
+    <div style="display:flex;flex-direction:column;align-items:center;margin-top:50px;margin-bottom:10px;">
+      <div class="logo-circle login-logo"><div class="logo-triangle"><div class="logo-dot"></div></div></div>
+      <div class="login-appname">STUDPLAY</div>
+    </div>
+    <div class="login-card" style="margin:0 24px 20px;">
+      <h2>Bienvenido de nuevo</h2>
+      <p class="sub">Tus metas te están esperando.</p>
+      <label class="field-label">Email</label>
+      <div class="field-wrap">
+        <span class="field-icon">✉️</span>
+        <input type="email" placeholder="estudiante@uni.edu" id="inp-email">
+      </div>
+      <label class="field-label">Contraseña</label>
+      <div class="field-wrap">
+        <span class="field-icon">🔒</span>
+        <input type="password" placeholder="••••••••" id="inp-pass">
+        <span class="field-eye" onclick="togglePass()">👁️</span>
+      </div>
+      <button class="btn-orange" onclick="loginAndEnter()">Ingresar</button>
+      <p class="login-footer">¿No tienes una cuenta? <span onclick="goTo('register')">Regístrate gratis</span></p>
+    </div>
+    <img src="mas-n2.jpg" alt="Mascota" style="width:80px;height:80px;object-fit:cover;border-radius:50%;margin:0 auto;display:block;border:3px solid var(--yellow);animation:mascotFloat 3s ease-in-out infinite;">
+  </div>
+
+  <!-- ===== REGISTER SCREEN ===== -->
+  <div class="screen" id="screen-register">
+    <div style="display:flex;flex-direction:column;align-items:center;margin-top:50px;margin-bottom:10px;">
+      <div class="logo-circle login-logo"><div class="logo-triangle"><div class="logo-dot"></div></div></div>
+      <div class="login-appname">STUDPLAY</div>
+    </div>
+    <div class="login-card" style="margin:0 24px 20px;">
+      <h2>Crear cuenta</h2>
+      <p class="sub">Registra tu correo para comenzar.</p>
+      <label class="field-label">Email</label>
+      <div class="field-wrap">
+        <span class="field-icon">✉️</span>
+        <input type="email" placeholder="tucorreo@uni.edu" id="reg-email">
+      </div>
+      <label class="field-label">Contraseña</label>
+      <div class="field-wrap">
+        <span class="field-icon">🔒</span>
+        <input type="password" placeholder="••••••••" id="reg-pass">
+      </div>
+      <button class="btn-orange" onclick="registerUser()">Crear cuenta</button>
+      <p class="login-footer">¿Ya tienes cuenta? <span onclick="goTo('login')">Inicia sesión</span></p>
+    </div>
+    <img src="mas-n1.jpg" alt="Mascota" style="width:80px;height:80px;object-fit:cover;border-radius:50%;margin:0 auto;display:block;border:3px solid var(--yellow);animation:mascotFloat 3s ease-in-out infinite;">
+  </div>
+
+  <!-- ===== MAIN APP ===== -->
+  <div class="screen" id="screen-app">
+
+    <!-- ====== INICIO TAB ====== -->
+    <div class="tab-panel active" id="tab-inicio">
+      <div class="home-header">
+        <div class="app-top">
+          <span class="brand">STUDPLAY</span>
+          <div class="badges">
+            <div class="coins-badge">🔗 120</div>
+            <div class="streak-badge">🔥 5</div>
+          </div>
+        </div>
+        <div class="greeting">¡Hola, estudiante!</div>
+      </div>
+
+      <!-- Mascot card -->
+      <div class="chick-card">
+        <div class="chick-card-emoji">
+          <img id="home-mascot-img" src="mas-n1.jpg" alt="Tu mascota">
+        </div>
+        <div class="chick-card-info">
+          <div class="chick-level" id="home-level-label">NIVEL 1</div>
+          <div class="chick-phrase">"Cada tarea cuenta."</div>
+          <div class="xp-bar-wrap">
+            <span class="xp-label">XP</span>
+            <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+            <span class="xp-num" id="xp-num">0 / 300</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action grid -->
+      <div class="actions-grid">
+        <button class="action-card blue" onclick="switchTab('pomodoro')">
+          <div class="action-icon">🍅</div>
+          <div class="action-title">Iniciar Pomodoro</div>
+          <div class="action-sub">25 minutos de foco</div>
+        </button>
+        <button class="action-card orange" onclick="switchTab('tareas')">
+          <div class="action-icon">📋</div>
+          <div class="action-title">Mis tareas</div>
+          <div class="action-sub">Elige tu próxima misión</div>
+        </button>
+      </div>
+
+      <!-- FAB -->
+      <button class="fab" onclick="openCourseModal()">➕ Cursos</button>
+
+      <!-- Evolution card -->
+      <div class="evol-card">
+        <div class="evol-title">Evolución de tu mascota</div>
+        <div class="evol-steps">
+          <div class="evol-step">
+            <div class="evol-bubble done"><img src="mas-n1.jpg" alt="N1"></div>
+            <div class="evol-lbl">N1</div>
+          </div>
+          <div class="evol-step">
+            <div class="evol-bubble"><img src="mas-n2.jpg" alt="N2"></div>
+            <div class="evol-lbl">N2</div>
+          </div>
+          <div class="evol-step">
+            <div class="evol-bubble"><img src="mas-n3.jpg" alt="N3"></div>
+            <div class="evol-lbl">N3</div>
+          </div>
+          <div class="evol-step">
+            <div class="evol-bubble"><img src="mas-n4.jpg" alt="N4"></div>
+            <div class="evol-lbl">N4</div>
+          </div>
+          <div class="evol-step">
+            <div class="evol-bubble"><img src="mas-n5.jpg" alt="N5"></div>
+            <div class="evol-lbl">N5</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====== TAREAS TAB ====== -->
+    <div class="tab-panel" id="tab-tareas">
+      <div class="tasks-header">
+        <button class="back-btn" onclick="switchTab('inicio')">←</button>
+        <h2>Tareas pendientes</h2>
+      </div>
+
+      <!-- Mascot strip in tasks -->
+      <div class="tasks-chick-banner">
+        <img id="tasks-mascot-img" src="mas-n1.jpg" alt="Mascota" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--yellow);">
+        <p>Elige una misión y complétala para ganar XP. 🌟</p>
+      </div>
+
+      <!-- Motivation card -->
+      <div class="tasks-motivation">
+        <div class="mot-img"><img id="mot-mascot-img" src="mas-n1.jpg" alt="Mascota"></div>
+        <div class="mot-text">
+          <div class="mot-title">¡Tú puedes!</div>
+          <p class="mot-msg">Pequeños pasos, grandes logros — completa tu próxima tarea y tu mascota crece.</p>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:0 16px 8px;">
+        <div style="font-weight:900;">Cursos</div>
+        <button class="btn-small" onclick="openCourseModal()">+ Agregar curso</button>
+      </div>
+      <div id="courses-list" style="margin:0 16px 12px;"></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin:12px 16px 8px;">
+        <div style="font-weight:900;">Tareas</div>
+        <button class="btn-small" onclick="openTaskModal(courses[0]?.id)">+ Nueva tarea</button>
+      </div>
+      <div id="tasks-list" style="margin:0 16px 80px;"></div>
+    </div>
+
+    <!-- ====== POMODORO TAB ====== -->
+    <div class="tab-panel" id="tab-pomodoro">
+      <div class="pomo-header">
+        <button class="back-btn" onclick="switchTab('inicio')">←</button>
+        <h2>Pomodoro 🍅</h2>
+      </div>
+
+      <!-- Mode pills -->
+      <div class="pomo-modes">
+        <button class="pomo-mode-btn active" data-mode="foco"  onclick="setPomoMode('foco')">Foco 25min</button>
+        <button class="pomo-mode-btn" data-mode="corto" onclick="setPomoMode('corto')">Descanso 5min</button>
+        <button class="pomo-mode-btn" data-mode="largo" onclick="setPomoMode('largo')">Largo 15min</button>
+      </div>
+
+      <!-- Mascot on pomodoro (floats above tomato) -->
+      <div class="pomo-mascot-wrap">
+        <img id="pomo-mascot-img" src="mas-n1.jpg" alt="Mascota" class="pomo-mascot-img">
+      </div>
+
+      <!-- Tomato timer -->
+      <div class="timer-wrap">
+        <div class="tomato-outer">
+          <!-- Leaf / stem -->
+          <div class="tomato-leaf">
+            <div class="tomato-stem"></div>
+          </div>
+          <!-- Tomato body -->
+          <div class="tomato-body" id="tomato-body">
+            <div class="tomato-shine"></div>
+            <div class="timer-inner">
+              <div class="timer-display" id="timer-display">25:00</div>
+              <div class="timer-label" id="timer-label">Sesión de enfoque</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Speech bubble from mascot -->
+      <div class="pomo-bubble">
+        <p id="pomo-msg">Cuando estés listo, empezamos. 🍅</p>
+      </div>
+
+      <!-- Buttons -->
+      <div class="pomo-btns">
+        <button class="btn-start" id="btn-start" onclick="startPomo()">Iniciar</button>
+        <button class="btn-skip" onclick="window.openRewardModal ? window.openRewardModal() : null">Saltar</button>
+      </div>
+    </div>
+
+    <!-- ====== RESUMEN TAB ====== -->
+    <div class="tab-panel" id="tab-resumen">
+      <div class="resumen-header">
+        <button class="back-btn" onclick="switchTab('inicio')">←</button>
+        <h2>Resumen semanal</h2>
+      </div>
+      <div class="resumen-banner">
+        <div class="week">Esta semana</div>
+        <h3>Avanzaste más que la anterior.</h3>
+        <p>Tu disciplina está haciendo crecer a tu compañero.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📋</div>
+          <div class="stat-val" id="stat-tasks">0</div>
+          <div class="stat-lbl">Tareas hechas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🍅</div>
+          <div class="stat-val" id="stat-pomos">0</div>
+          <div class="stat-lbl">Pomodoros</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-val" id="stat-xp">0</div>
+          <div class="stat-lbl">XP obtenido</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-val">5 días</div>
+          <div class="stat-lbl">Racha</div>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-card">
+        <div class="chart-title">Pomodoros por día</div>
+        <div class="chart-bars">
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:40px"></div><div class="chart-day">L</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:55px"></div><div class="chart-day">M</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:30px"></div><div class="chart-day">M</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:65px"></div><div class="chart-day">J</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:50px"></div><div class="chart-day">V</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:20px"></div><div class="chart-day">S</div></div>
+          <div class="chart-bar-wrap"><div class="chart-bar" style="height:10px"></div><div class="chart-day">D</div></div>
+        </div>
+      </div>
+
+      <!-- Mascot card in resumen -->
+      <div class="resumen-mascot-card">
+        <img id="resumen-mascot-img" src="mas-n1.jpg" alt="Mascota">
+        <div class="info">
+          <div class="lvl">Tu mascota actual</div>
+          <p>Feliz y orgullosa de ti. ¡Sigue creciendo!</p>
+        </div>
+      </div>
+
+      <button class="btn-meta">Ver próxima meta</button>
+    </div>
+
+    <!-- ====== MENSAJES TAB ====== -->
+    <div class="tab-panel" id="tab-mensajes">
+      <div class="msg-header">
+        <button class="back-btn" onclick="switchTab('inicio')">←</button>
+        <h2>Mensajes</h2>
+      </div>
+      <div class="msg-banner">
+        <img id="msg-mascot-img" src="mas-n1.jpg" alt="Mascota">
+        <p>Tu mascota te deja mensajes motivacionales cada día. 💌</p>
+      </div>
+      <!-- Dynamic messages rendered by JS -->
+      <div id="msg-list"></div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+      <button class="nav-item active" data-tab="inicio" onclick="switchTab('inicio')">
+        <span class="nav-icon">🏠</span>Inicio<div class="nav-dot"></div>
+      </button>
+      <button class="nav-item" data-tab="tareas" onclick="switchTab('tareas')">
+        <span class="nav-icon">📋</span>Tareas
+      </button>
+      <button class="nav-item" data-tab="pomodoro" onclick="switchTab('pomodoro')">
+        <span class="nav-icon">🍅</span>Pomodoro
+      </button>
+      <button class="nav-item" data-tab="resumen" onclick="switchTab('resumen')">
+        <span class="nav-icon">📊</span>Resumen
+      </button>
+      <button class="nav-item" data-tab="mensajes" onclick="switchTab('mensajes')">
+        <span class="nav-icon">🔔</span>Mensajes
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===== REWARD MODAL ===== -->
+  <div class="modal-overlay" id="reward-modal">
+    <div class="reward-modal">
+      <div class="confetti" id="confetti"></div>
+      <div class="reward-label">¡Recompensa desbloqueada!</div>
+      <div class="reward-title">¡Excelente trabajo!</div>
+      <img id="reward-mascot-img" src="mas-n1.jpg" alt="Mascota" class="reward-img">
+      <div class="reward-items">
+        <div class="reward-item xp">
+          <div class="r-icon">⭐</div><div class="r-val">+50</div><div class="r-lbl">XP</div>
+        </div>
+        <div class="reward-item coins">
+          <div class="r-icon">🔗</div><div class="r-val">+20</div><div class="r-lbl">Monedas</div>
+        </div>
+        <div class="reward-item prog">
+          <div class="r-icon">🍅</div><div class="r-val">+1</div><div class="r-lbl">Pomodoro</div>
+        </div>
+      </div>
+      <button class="btn-continue" onclick="closeReward()">¡Continuar!</button>
+    </div>
+  </div>
+
+  <!-- ===== COURSE MODAL ===== -->
+  <div class="modal-overlay" id="course-modal">
+    <div class="course-modal">
+      <h3>Nuevo curso</h3>
+      <label>Nombre del curso</label>
+      <input type="text" id="course-name" placeholder="Ej: Cálculo diferencial">
+      <label>Descripción (opcional)</label>
+      <input type="text" id="course-desc" placeholder="Descripción corta">
+      <div class="modal-actions">
+        <button class="btn-continue" onclick="saveCourse()">Guardar curso</button>
+        <button class="btn-meta" style="margin:0;width:auto;padding:16px 20px;" onclick="closeCourseModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TASK MODAL ===== -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="course-modal task-modal">
+      <h3>Nueva tarea</h3>
+      <label>Título</label>
+      <input type="text" id="task-title" placeholder="Nombre de la tarea">
+      <label>Fecha de entrega</label>
+      <input type="date" id="task-due">
+      <label>Curso asociado</label>
+      <select id="task-course"></select>
+      <div class="modal-actions">
+        <button class="btn-continue" onclick="saveTask()">Guardar tarea</button>
+        <button class="btn-meta" style="margin:0;width:auto;padding:16px 20px;" onclick="closeTaskModal()">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="pomodoro.js"></script>
+<script src="studplay.js"></script>
+</body>
+</html>
