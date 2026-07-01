@@ -80,7 +80,31 @@ const TASKS_KEY   = 'studplay_tasks';
 let courses = [];
 let tasks   = [];
 
+function seedDemoData() {
+  if (localStorage.getItem('studplay_seeded')) return;
+  localStorage.setItem('studplay_seeded', '1');
+  if (localStorage.getItem(COURSES_KEY) !== null) return; // ya hay datos reales, no sobrescribir
+
+  const demoCourses = [
+    { id: 1001, name: 'Cálculo Diferencial', desc: 'Límites, derivadas y aplicaciones' },
+    { id: 1002, name: 'Programación I', desc: 'Lógica y estructuras de datos' },
+    { id: 1003, name: 'Historia Universal', desc: 'Siglo XX en adelante' }
+  ];
+  const demoTasks = [
+    { id: 2001, title: 'Resolver guía de límites', due: '2026-07-02', courseId: 1001, done: true  },
+    { id: 2002, title: 'Ejercicios de derivadas',   due: '2026-07-05', courseId: 1001, done: false },
+    { id: 2003, title: 'Práctica de bucles for',    due: '2026-07-03', courseId: 1002, done: true  },
+    { id: 2004, title: 'Proyecto: lista enlazada',  due: '2026-07-10', courseId: 1002, done: false },
+    { id: 2005, title: 'Ensayo Guerra Fría',        due: '2026-07-04', courseId: 1003, done: true  },
+    { id: 2006, title: 'Leer capítulo 8',           due: '2026-07-08', courseId: 1003, done: false }
+  ];
+  localStorage.setItem(COURSES_KEY, JSON.stringify(demoCourses));
+  localStorage.setItem(TASKS_KEY, JSON.stringify(demoTasks));
+  localStorage.setItem('studplay_pomos', '4');
+}
+
 function loadData() {
+  seedDemoData();
   loadUsers();
   try { courses = JSON.parse(localStorage.getItem(COURSES_KEY)) || []; } catch(e) { courses = []; }
   try { tasks   = JSON.parse(localStorage.getItem(TASKS_KEY))   || []; } catch(e) { tasks   = []; }
